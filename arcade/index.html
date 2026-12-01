@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive Wanaka Studio homepage preview.">
+  <title>Wanaka Studio · Arcade Demo</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../demo.js" type="module"></script>
+</head>
+<body data-variant="arcade">
+  <aside class="sidebar" aria-label="Studio sidebar">
+    <a class="brand" href="#top" aria-label="Wanaka Studio home"><img src="../assets/wordmark.svg" width="96" height="15" alt="Wanaka"></a>
+    <nav class="studio-nav" aria-label="Studio navigation">
+      <a href="#top" aria-current="page"><img src="../assets/icon-sidebar-home.svg" alt="">Home</a><span><img src="../assets/icon-sidebar-my-games.svg" alt="">My Games</span><span><img src="../assets/icon-sidebar-generator.svg" alt="">Creator Center</span><span><img src="../assets/icon-sidebar-character.svg" alt="">Character</span><span><img src="../assets/icon-sidebar-generator.svg" alt="">Generator</span><a href="#games"><img src="../assets/icon-sidebar-play-games.svg" alt="">Play Games</a><span><img src="../assets/icon-sidebar-subscription.svg" alt="">Subscription</span>
+    </nav>
+    <button type="button" class="new-project"><span aria-hidden="true">＋</span> New project</button>
+    <div class="recent">
+      <p>Recent Projects</p>
+      <span><img src="../assets/covers/Paw_dash.webp" alt=""> Tower Run</span>
+      <span><img src="../assets/covers/Planet_loot.webp" alt=""> Planet Loot</span>
+    </div>
+    <div class="sidebar-bottom">
+      <button type="button" class="video-control">Pause animation</button>
+      <nav class="demo-nav" aria-label="Homepage demos">
+        <a href="../arcade/" aria-current="page">Arcade</a>
+        <a href="../videos/">Nine videos</a>
+      </nav>
+    </div>
+  </aside>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+
+      <div class="arcade-scene" aria-hidden="true">
+        <img class="arcade-room" src="../assets/home-top.webp" width="3440" height="760" alt="" fetchpriority="high">
+        <video class="arcade-screen" muted loop playsinline preload="metadata">
+          <source src="../assets/video/gameplay-showcase-loop.webm" type="video/webm">
+          <source src="../assets/video/gameplay-showcase-loop.mp4" type="video/mp4">
+        </video>
+      </div>
+      <canvas class="ripple" aria-hidden="true"></canvas>
+      <div class="hero-content">
+        <h1 id="hero-title"><span aria-hidden="true">✨</span> <span>Share your brilliant idea</span> <span aria-hidden="true">✨</span></h1>
+        <form class="composer">
+          <textarea id="prompt" aria-label="Describe your game" placeholder="Design a city that snacks on itself"></textarea>
+          <div class="composer-actions">
+            <label class="attachment" aria-label="Attach a reference image"><span aria-hidden="true">＋</span><input type="file" accept="image/*"></label>
+            <label><span class="sr-only">Model</span><select><option>Wanaka 1.0 Lite</option><option>Wanaka 1.0 Pro</option></select></label>
+            <label><span class="sr-only">Creation mode</span><select><option>Default</option><option>Plan</option></select></label>
+            <button type="button" class="shuffle" aria-label="Random prompt" title="Random prompt">⚄</button>
+            <button type="submit" class="send" aria-label="Create preview" title="Create preview" disabled>↑</button>
+          </div>
+        </form>
+        <div class="suggestions" aria-label="Prompt ideas">
+          <button type="button" data-prompt="Run a dragon bakery and toast orders with fire">🐉 Run a dragon bakery and toast orders with fire</button>
+          <button type="button" data-prompt="Mix silly potions to solve a wizard workshop puzzle">🧪 Mix silly potions to solve a wizard workshop puzzle</button>
+          <button type="button" data-prompt="Jump across giant fruit canyons">🍊 Jump across giant fruit canyons</button>
+        </div>
+        <div id="preview-status" role="status" class="preview-status" hidden></div>
+      </div>
+    </section>
+    <section class="feed" id="games" aria-label="Game library">
+      <div class="feed-toolbar">
+        <div class="filters" aria-label="Filter games">
+          <button data-filter="all" aria-pressed="true">All</button>
+          <button data-filter="featured" aria-pressed="false">Featured</button>
+          <button data-filter="weekly" aria-pressed="false">Weekly Hot</button>
+          <button data-filter="multiplayer" aria-pressed="false">Multiplayer</button>
+        </div>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="game-search" type="search" aria-label="Search games" placeholder="Search"></label>
+      </div>
+      <div id="game-sections"></div>
+    </section>
+  </main>
+</body>
+</html>
