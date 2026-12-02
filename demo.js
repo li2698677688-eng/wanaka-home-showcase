@@ -1,56 +1,149 @@
 const media = document.querySelector('video');
 const pauseButton = document.querySelector('.video-control');
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const logoPreview = document.querySelector('.logo-preview');
+const initialStill = logoPreview?.querySelector('.logo-still').src;
 const clips = [
   '08-platformer', '09-candy-dessert', '01-construction', '02-felt', '03-winter',
   '04-dark-adventure', '05-stone-temple', '06-sci-fi', '07-lowpoly-rocks',
 ];
 const clipKey = 'wanaka.homepage.demo.video';
+const stillDownloads = new Map();
+const videoDownloads = new Map();
+let downloadQueue = Promise.resolve();
+let prefetchStarted = false;
+let activeClip = 0;
 let nextClip = 0;
+let selection = 0;
+let preparingClip = false;
+let wantsPlayback = !motion.matches;
 
 function play() {
-  void media.play().catch(() => {
-    pauseButton.textContent = 'Play animation';
+  const request = selection;
+  void media.play().catch((error) => {
+    if (request === selection && error.name !== 'AbortError') setPlayback(false);
   });
 }
 
-function showNextClip(autoplay = !motion.matches) {
+function setPlayback(enabled) {
+  wantsPlayback = enabled;
+  pauseButton.textContent = enabled ? 'Pause animation' : 'Play animation';
+  if (!enabled) media.pause();
+  else if (!preparingClip) {
+    if (logoPreview && !media.getAttribute('src')) void showClip(activeClip);
+    else play();
+  }
+}
+
+function loadStill(index) {
+  if (stillDownloads.has(index)) return stillDownloads.get(index);
+  const still = new Image();
+  still.className = 'logo-still';
+  still.alt = '';
+  still.src = index === 0
+    ? initialStill
+    : new URL('./assets/video/' + clips[index] + '.webp?v=2', import.meta.url);
+  const download = still.decode().then(() => still, () => {
+    stillDownloads.delete(index);
+    return null;
+  });
+  stillDownloads.set(index, download);
+  return download;
+}
+
+function downloadClip(index) {
+  if (videoDownloads.has(index)) return videoDownloads.get(index);
+  const source = new URL('./assets/video/' + clips[index] + '.mp4?v=3', import.meta.url);
+  const download = downloadQueue.then(async () => {
+    await loadStill(index);
+    const response = await fetch(source);
+    if (!response.ok) throw new Error('Video request failed');
+    return URL.createObjectURL(await response.blob());
+  }).catch(() => {
+    videoDownloads.delete(index);
+    return null;
+  });
+  videoDownloads.set(index, download);
+  downloadQueue = download;
+  return download;
+}
+
+function showNextClip() {
   const current = nextClip;
   nextClip = (current + 1) % clips.length;
-  const clip = './assets/video/' + clips[current];
-  media.poster = new URL(clip + '.webp', import.meta.url);
-  media.src = new URL(clip + '.mp4?v=2', import.meta.url);
   try {
     sessionStorage.setItem(clipKey, String(nextClip));
   } catch {
     // Playback works without storage.
   }
-  if (autoplay) play();
+  void showClip(current);
 }
 
-if (document.body.dataset.variant === 'videos') {
+async function showClip(current) {
+  activeClip = current;
+  const request = ++selection;
+  preparingClip = true;
+  logoPreview.classList.remove('is-playing');
+  media.removeAttribute('src');
+  media.load();
+
+  const still = await loadStill(current);
+  if (request !== selection) return;
+  if (still) logoPreview.querySelector('.logo-still').replaceWith(still);
+  if (!prefetchStarted && !wantsPlayback) {
+    preparingClip = false;
+    return;
+  }
+  const download = downloadClip(current);
+  if (!prefetchStarted) {
+    prefetchStarted = true;
+    // Only the current clip has priority. Queue the remaining downloads behind it.
+    for (let offset = 1; offset < clips.length; offset++) {
+      downloadClip((current + offset) % clips.length);
+    }
+  }
+  const source = await download;
+  if (request !== selection) return;
+  preparingClip = false;
+  if (!source) {
+    setPlayback(false);
+    return;
+  }
+  media.src = source;
+  if (wantsPlayback) play();
+}
+
+pauseButton.addEventListener('click', () => setPlayback(!wantsPlayback));
+motion.addEventListener('change', () => { if (motion.matches) setPlayback(false); });
+media.addEventListener('error', () => {
+  if (preparingClip) return;
+  logoPreview?.classList.remove('is-playing');
+  setPlayback(false);
+});
+
+if (logoPreview) {
+  media.addEventListener('playing', () => {
+    const request = selection;
+    const showFrame = () => {
+      if (request === selection && !preparingClip && !media.error) {
+        logoPreview.classList.add('is-playing');
+      }
+    };
+    if (media.requestVideoFrameCallback) media.requestVideoFrameCallback(showFrame);
+    else showFrame();
+  });
   try {
     const stored = Number(sessionStorage.getItem(clipKey));
     if (Number.isInteger(stored) && stored >= 0 && stored < clips.length) nextClip = stored;
   } catch {
     // Start with the castle clip when storage is unavailable.
   }
-  document.querySelector('.next-video').addEventListener('click', () => {
-    showNextClip(!media.paused && !motion.matches);
-  });
+  document.querySelector('.next-video').addEventListener('click', showNextClip);
+  pauseButton.textContent = wantsPlayback ? 'Pause animation' : 'Play animation';
   showNextClip();
-} else if (!motion.matches) {
-  play();
+} else {
+  setPlayback(wantsPlayback);
 }
-
-pauseButton.textContent = motion.matches ? 'Play animation' : 'Pause animation';
-media.addEventListener('playing', () => { pauseButton.textContent = 'Pause animation'; });
-media.addEventListener('pause', () => { pauseButton.textContent = 'Play animation'; });
-pauseButton.addEventListener('click', () => {
-  if (media.paused) play();
-  else media.pause();
-});
-motion.addEventListener('change', () => { if (motion.matches) media.pause(); });
 
 const prompt = document.querySelector('#prompt');
 const send = document.querySelector('.send');

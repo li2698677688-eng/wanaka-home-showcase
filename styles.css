@@ -108,16 +108,25 @@ main { margin-left: var(--sidebar-width); background: var(--dot-grid); }
   background: #242424;
   object-fit: cover;
 }
-.logo-video {
-  display: block;
+.logo-preview {
+  position: relative;
   width: min(calc(100% + 12px), 640px);
-  aspect-ratio: 1152 / 540;
+  aspect-ratio: 32 / 15;
   flex: 0 0 auto;
   margin-block: clamp(24px, 4vw, 44px) 4px;
-  object-fit: contain;
   mix-blend-mode: lighten;
   pointer-events: none;
 }
+.logo-still, .logo-video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.logo-video { opacity: 0; }
+.logo-preview.is-playing .logo-video { opacity: 1; }
 body[data-variant="videos"] .hero { padding-bottom: 24px; }
 .hero::after {
   position: absolute;
