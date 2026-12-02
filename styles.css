@@ -110,10 +110,10 @@ main { margin-left: var(--sidebar-width); background: var(--dot-grid); }
 }
 .logo-video {
   display: block;
-  width: min(100%, 592.8px);
-  aspect-ratio: 2;
+  width: min(calc(100% + 12px), 640px);
+  aspect-ratio: 1152 / 540;
   flex: 0 0 auto;
-  margin-block: clamp(24px, 4vw, 44px) 24px;
+  margin-block: clamp(24px, 4vw, 44px) 4px;
   object-fit: contain;
   mix-blend-mode: lighten;
   pointer-events: none;

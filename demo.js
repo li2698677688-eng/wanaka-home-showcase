@@ -17,7 +17,9 @@ function play() {
 function showNextClip(autoplay = !motion.matches) {
   const current = nextClip;
   nextClip = (current + 1) % clips.length;
-  media.src = new URL('./assets/video/' + clips[current] + '.mp4', import.meta.url);
+  const clip = './assets/video/' + clips[current];
+  media.poster = new URL(clip + '.webp', import.meta.url);
+  media.src = new URL(clip + '.mp4?v=2', import.meta.url);
   try {
     sessionStorage.setItem(clipKey, String(nextClip));
   } catch {
