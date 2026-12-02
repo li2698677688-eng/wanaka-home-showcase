@@ -42,7 +42,7 @@ function loadStill(index) {
   still.alt = '';
   still.src = index === 0
     ? initialStill
-    : new URL('./assets/video/' + clips[index] + '.webp?v=2', import.meta.url);
+    : new URL('./assets/video/' + clips[index] + '.webp?v=3', import.meta.url);
   const download = still.decode().then(() => still, () => {
     stillDownloads.delete(index);
     return null;
@@ -53,7 +53,7 @@ function loadStill(index) {
 
 function downloadClip(index) {
   if (videoDownloads.has(index)) return videoDownloads.get(index);
-  const source = new URL('./assets/video/' + clips[index] + '.mp4?v=3', import.meta.url);
+  const source = new URL('./assets/video/' + clips[index] + '.mp4?v=4', import.meta.url);
   const download = downloadQueue.then(async () => {
     await loadStill(index);
     const response = await fetch(source);
