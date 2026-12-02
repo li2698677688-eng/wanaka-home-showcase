@@ -124,7 +124,7 @@ body[data-variant="videos"] .hero { padding-bottom: 24px; }
   width: 100%;
   height: 100%;
   pointer-events: none;
-  background: radial-gradient(circle, rgb(170 181 193 / 23%) .65px, transparent 1.2px) 0 0 / 13px 13px;
+  background: radial-gradient(circle, rgb(170 181 193 / 12%) .65px, transparent 1.2px) 0 0 / 13px 13px;
   mask-image: linear-gradient(to bottom, #000 68%, rgb(0 0 0 / 62%) 84%, transparent);
 }
 .hero-content { position: relative; display: grid; justify-items: center; width: 100%; }
@@ -154,6 +154,19 @@ h1 {
 }
 .composer textarea { width: 100%; min-height: 80px; border: 0; background: none; padding: 1px 0; resize: vertical; }
 .composer textarea::placeholder { color: #a0a0a0; }
+.composer-input-row { display: flex; align-items: flex-start; gap: 12px; }
+.composer-input-row textarea { min-width: 0; }
+.next-video {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid #444;
+  border-radius: 8px;
+  color: var(--text);
+  background: #292929;
+  font-size: 13px;
+}
+.next-video:hover { background: #363636; }
 .composer-actions { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 14px; }
 .composer-actions select { min-width: 0; max-width: 100%; border: 0; background: #202020; }
 .attachment { position: relative; display: grid; place-items: center; width: 24px; height: 32px; cursor: pointer; font-size: 20px; }

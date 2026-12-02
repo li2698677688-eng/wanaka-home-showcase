@@ -14,7 +14,7 @@ function play() {
   });
 }
 
-function showNextClip() {
+function showNextClip(autoplay = !motion.matches) {
   const current = nextClip;
   nextClip = (current + 1) % clips.length;
   media.src = new URL('./assets/video/' + clips[current] + '.mp4', import.meta.url);
@@ -23,7 +23,7 @@ function showNextClip() {
   } catch {
     // Playback works without storage.
   }
-  if (!motion.matches) play();
+  if (autoplay) play();
 }
 
 if (document.body.dataset.variant === 'videos') {
@@ -33,7 +33,9 @@ if (document.body.dataset.variant === 'videos') {
   } catch {
     // Start with the castle clip when storage is unavailable.
   }
-  media.addEventListener('ended', showNextClip);
+  document.querySelector('.next-video').addEventListener('click', () => {
+    showNextClip(!media.paused && !motion.matches);
+  });
   showNextClip();
 } else if (!motion.matches) {
   play();
@@ -43,12 +45,8 @@ pauseButton.textContent = motion.matches ? 'Play animation' : 'Pause animation';
 media.addEventListener('playing', () => { pauseButton.textContent = 'Pause animation'; });
 media.addEventListener('pause', () => { pauseButton.textContent = 'Play animation'; });
 pauseButton.addEventListener('click', () => {
-  if (media.paused) {
-    if (media.ended && document.body.dataset.variant === 'videos') showNextClip();
-    play();
-  } else {
-    media.pause();
-  }
+  if (media.paused) play();
+  else media.pause();
 });
 motion.addEventListener('change', () => { if (motion.matches) media.pause(); });
 
