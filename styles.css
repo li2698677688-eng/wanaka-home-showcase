@@ -115,6 +115,10 @@ main { margin-left: var(--sidebar-width); background: var(--dot-grid); }
   --border-width-focus: 2px;
   --color-export-focus-accent: #a8cfdb;
 }
+#logo-demo .home-logo-switcher {
+  width: min(80%, 474.24px);
+  margin-block-end: 4px;
+}
 body[data-variant="videos"] .hero { padding-bottom: 24px; }
 .hero::after {
   position: absolute;
