@@ -1,25 +1,4 @@
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const media = document.querySelector('.arcade-screen');
-const pauseButton = document.querySelector('.video-control');
-
-if (media) {
-  let wantsPlayback = !motion.matches;
-  function setPlayback(enabled) {
-    wantsPlayback = enabled;
-    pauseButton.textContent = enabled ? 'Pause animation' : 'Play animation';
-    if (enabled) {
-      void media.play().catch((error) => {
-        if (error.name !== 'AbortError') setPlayback(false);
-      });
-    } else {
-      media.pause();
-    }
-  }
-  pauseButton.addEventListener('click', () => setPlayback(!wantsPlayback));
-  motion.addEventListener('change', () => { if (motion.matches) setPlayback(false); });
-  media.addEventListener('error', () => setPlayback(false));
-  setPlayback(wantsPlayback);
-}
 
 const prompt = document.querySelector('#prompt');
 const send = document.querySelector('.send');

@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="An interactive Wanaka Studio homepage preview.">
   <title>Wanaka Studio · Arcade Demo</title>
-  <link rel="stylesheet" href="../styles.css?v=4">
-  <script src="../demo.js?v=2" type="module"></script>
+  <link rel="stylesheet" href="../styles.css?v=5">
+  <script src="../demo.js?v=3" type="module"></script>
+  <script type="module" src="./screen.js"></script>
 </head>
 <body data-variant="arcade">
   <aside class="sidebar" aria-label="Studio sidebar">
@@ -21,7 +22,7 @@
       <span><img src="../assets/covers/Planet_loot.webp" alt=""> Planet Loot</span>
     </div>
     <div class="sidebar-bottom">
-      <button type="button" class="video-control">Pause animation</button>
+      <button type="button" class="video-control" aria-controls="arcade-screen">Pause animation</button>
       <nav class="demo-nav" aria-label="Homepage demos">
         <a href="../arcade/" aria-current="page">Arcade</a>
         <a href="../videos/">Logo videos</a>
@@ -33,10 +34,40 @@
 
       <div class="arcade-scene" aria-hidden="true">
         <img class="arcade-room" src="../assets/home-top.webp" width="3440" height="760" alt="" fetchpriority="high">
-        <video class="arcade-screen" muted loop playsinline preload="metadata">
-          <source src="../assets/video/gameplay-showcase-loop.webm" type="video/webm">
-          <source src="../assets/video/gameplay-showcase-loop.mp4" type="video/mp4">
-        </video>
+        <div class="arcade-screen" id="arcade-screen" data-top-gallery>
+          <figure data-top-gallery-slide data-scene="user-cut-1" class="is-active" aria-hidden="false">
+            <picture data-top-gallery-poster><img src="/wanaka-landing-preview/media/home-v2/top-gallery/user-cut-1-5dca4a853dad.webp" width="1920" height="1080" alt=""></picture>
+            <video data-top-gallery-video muted playsinline preload="none"><source data-original-mp4 data-native-mbps="15.38" data-src="/wanaka-landing-preview/media/home-v2/top-gallery/edit-1-774d2151bb770ecf.mp4" type="video/mp4"></video>
+          </figure>
+          <figure data-top-gallery-slide data-scene="user-cut-2" aria-hidden="true">
+            <picture data-top-gallery-poster><img data-src="/wanaka-landing-preview/media/home-v2/top-gallery/user-cut-2-9acd7718b73a.webp" width="1920" height="1080" alt=""></picture>
+            <video data-top-gallery-video muted playsinline preload="none"><source data-original-mp4 data-native-mbps="15.37" data-src="/wanaka-landing-preview/media/home-v2/top-gallery/edit-2-4c1418de8f4e80c5.mp4" type="video/mp4"></video>
+          </figure>
+          <figure data-top-gallery-slide data-scene="user-cut-3" aria-hidden="true">
+            <picture data-top-gallery-poster><img data-src="/wanaka-landing-preview/media/home-v2/top-gallery/user-cut-3-20008a1569b6.webp" width="1920" height="1080" alt=""></picture>
+            <video data-top-gallery-video muted playsinline preload="none"><source data-original-mp4 data-native-mbps="14.62" data-src="/wanaka-landing-preview/media/home-v2/top-gallery/edit-3-5a1a4d622feb007f.mp4" type="video/mp4"></video>
+          </figure>
+          <figure data-top-gallery-slide data-scene="user-cut-4" aria-hidden="true">
+            <picture data-top-gallery-poster><img data-src="/wanaka-landing-preview/media/home-v2/top-gallery/user-cut-4-9dfcd2d8fd67.webp" width="1920" height="1080" alt=""></picture>
+            <video data-top-gallery-video muted playsinline preload="none"><source data-original-mp4 data-native-mbps="10.93" data-src="/wanaka-landing-preview/media/home-v2/top-gallery/edit-4-3cefb948278bcfdc.mp4" type="video/mp4"></video>
+          </figure>
+          <figure data-top-gallery-slide data-scene="user-cut-5" aria-hidden="true">
+            <picture data-top-gallery-poster><img data-src="/wanaka-landing-preview/media/home-v2/top-gallery/user-cut-5-fc3e4afedae7.webp" width="1920" height="1080" alt=""></picture>
+            <video data-top-gallery-video muted playsinline preload="none"><source data-original-mp4 data-native-mbps="15.08" data-src="/wanaka-landing-preview/media/home-v2/top-gallery/edit-5-0296ccde5d1fe8cd.mp4" type="video/mp4"></video>
+          </figure>
+          <figure data-top-gallery-slide data-scene="user-cut-6" aria-hidden="true">
+            <picture data-top-gallery-poster><img data-src="/wanaka-landing-preview/media/home-v2/top-gallery/user-cut-6-54609ef098ba.webp" width="1920" height="1080" alt=""></picture>
+            <video data-top-gallery-video muted playsinline preload="none"><source data-original-mp4 data-native-mbps="10.47" data-src="/wanaka-landing-preview/media/home-v2/top-gallery/edit-6-312dcf8d7d18b74a.mp4" type="video/mp4"></video>
+          </figure>
+          <figure data-top-gallery-slide data-scene="user-cut-7" aria-hidden="true">
+            <picture data-top-gallery-poster><img data-src="/wanaka-landing-preview/media/home-v2/top-gallery/user-cut-7-b61d724b092b.webp" width="1920" height="1080" alt=""></picture>
+            <video data-top-gallery-video muted playsinline preload="none"><source data-original-mp4 data-native-mbps="15.86" data-src="/wanaka-landing-preview/media/home-v2/top-gallery/edit-7-5970c4e4a6872fd3.mp4" type="video/mp4"></video>
+          </figure>
+          <figure data-top-gallery-slide data-scene="user-cut-8" aria-hidden="true">
+            <picture data-top-gallery-poster><img data-src="/wanaka-landing-preview/media/home-v2/top-gallery/user-cut-8-28f8640bcf0b.webp" width="1920" height="1080" alt=""></picture>
+            <video data-top-gallery-video muted playsinline preload="none"><source data-original-mp4 data-native-mbps="15.44" data-src="/wanaka-landing-preview/media/home-v2/top-gallery/edit-8-3e03913320fdd798.mp4" type="video/mp4"></video>
+          </figure>
+        </div>
       </div>
       <canvas class="ripple" aria-hidden="true"></canvas>
       <div class="hero-content">
