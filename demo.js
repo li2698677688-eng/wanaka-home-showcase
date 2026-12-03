@@ -1,147 +1,23 @@
-const media = document.querySelector('video');
-const pauseButton = document.querySelector('.video-control');
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const logoPreview = document.querySelector('.logo-preview');
-const initialStill = logoPreview?.querySelector('.logo-still').src;
-const clips = [
-  '08-platformer', '09-candy-dessert', '01-construction', '02-felt', '03-winter',
-  '04-dark-adventure', '05-stone-temple', '06-sci-fi', '07-lowpoly-rocks',
-];
-const clipKey = 'wanaka.homepage.demo.video';
-const stillDownloads = new Map();
-const videoDownloads = new Map();
-let downloadQueue = Promise.resolve();
-let prefetchStarted = false;
-let activeClip = 0;
-let nextClip = 0;
-let selection = 0;
-let preparingClip = false;
-let wantsPlayback = !motion.matches;
+const media = document.querySelector('.arcade-screen');
+const pauseButton = document.querySelector('.video-control');
 
-function play() {
-  const request = selection;
-  void media.play().catch((error) => {
-    if (request === selection && error.name !== 'AbortError') setPlayback(false);
-  });
-}
-
-function setPlayback(enabled) {
-  wantsPlayback = enabled;
-  pauseButton.textContent = enabled ? 'Pause animation' : 'Play animation';
-  if (!enabled) media.pause();
-  else if (!preparingClip) {
-    if (logoPreview && !media.getAttribute('src')) void showClip(activeClip);
-    else play();
-  }
-}
-
-function loadStill(index) {
-  if (stillDownloads.has(index)) return stillDownloads.get(index);
-  const still = new Image();
-  still.className = 'logo-still';
-  still.alt = '';
-  still.src = index === 0
-    ? initialStill
-    : new URL('./assets/video/' + clips[index] + '.webp?v=3', import.meta.url);
-  const download = still.decode().then(() => still, () => {
-    stillDownloads.delete(index);
-    return null;
-  });
-  stillDownloads.set(index, download);
-  return download;
-}
-
-function downloadClip(index) {
-  if (videoDownloads.has(index)) return videoDownloads.get(index);
-  const source = new URL('./assets/video/' + clips[index] + '.mp4?v=4', import.meta.url);
-  const download = downloadQueue.then(async () => {
-    await loadStill(index);
-    const response = await fetch(source);
-    if (!response.ok) throw new Error('Video request failed');
-    return URL.createObjectURL(await response.blob());
-  }).catch(() => {
-    videoDownloads.delete(index);
-    return null;
-  });
-  videoDownloads.set(index, download);
-  downloadQueue = download;
-  return download;
-}
-
-function showNextClip() {
-  const current = nextClip;
-  nextClip = (current + 1) % clips.length;
-  try {
-    sessionStorage.setItem(clipKey, String(nextClip));
-  } catch {
-    // Playback works without storage.
-  }
-  void showClip(current);
-}
-
-async function showClip(current) {
-  activeClip = current;
-  const request = ++selection;
-  preparingClip = true;
-  logoPreview.classList.remove('is-playing');
-  media.removeAttribute('src');
-  media.load();
-
-  const still = await loadStill(current);
-  if (request !== selection) return;
-  if (still) logoPreview.querySelector('.logo-still').replaceWith(still);
-  if (!prefetchStarted && !wantsPlayback) {
-    preparingClip = false;
-    return;
-  }
-  const download = downloadClip(current);
-  if (!prefetchStarted) {
-    prefetchStarted = true;
-    // Only the current clip has priority. Queue the remaining downloads behind it.
-    for (let offset = 1; offset < clips.length; offset++) {
-      downloadClip((current + offset) % clips.length);
+if (media) {
+  let wantsPlayback = !motion.matches;
+  function setPlayback(enabled) {
+    wantsPlayback = enabled;
+    pauseButton.textContent = enabled ? 'Pause animation' : 'Play animation';
+    if (enabled) {
+      void media.play().catch((error) => {
+        if (error.name !== 'AbortError') setPlayback(false);
+      });
+    } else {
+      media.pause();
     }
   }
-  const source = await download;
-  if (request !== selection) return;
-  preparingClip = false;
-  if (!source) {
-    setPlayback(false);
-    return;
-  }
-  media.src = source;
-  if (wantsPlayback) play();
-}
-
-pauseButton.addEventListener('click', () => setPlayback(!wantsPlayback));
-motion.addEventListener('change', () => { if (motion.matches) setPlayback(false); });
-media.addEventListener('error', () => {
-  if (preparingClip) return;
-  logoPreview?.classList.remove('is-playing');
-  setPlayback(false);
-});
-
-if (logoPreview) {
-  media.addEventListener('playing', () => {
-    const request = selection;
-    const showFrame = () => {
-      if (request === selection && !preparingClip && !media.error) {
-        logoPreview.classList.add('is-playing');
-      }
-    };
-    if (media.requestVideoFrameCallback) media.requestVideoFrameCallback(showFrame);
-    else showFrame();
-  });
-  try {
-    const stored = Number(sessionStorage.getItem(clipKey));
-    if (Number.isInteger(stored) && stored >= 0 && stored < clips.length) nextClip = stored;
-  } catch {
-    // Start with the castle clip when storage is unavailable.
-  }
-  document.querySelector('.next-video').addEventListener('click', showNextClip);
-  pauseButton.textContent = wantsPlayback ? 'Pause animation' : 'Play animation';
-  showNextClip();
-} else {
+  pauseButton.addEventListener('click', () => setPlayback(!wantsPlayback));
+  motion.addEventListener('change', () => { if (motion.matches) setPlayback(false); });
+  media.addEventListener('error', () => setPlayback(false));
   setPlayback(wantsPlayback);
 }
 
@@ -240,88 +116,90 @@ search.addEventListener('input', renderGames);
 renderGames();
 
 const canvas = document.querySelector('.ripple');
-const ctx = canvas.getContext('2d');
-const hero = document.querySelector('.hero');
-const cell = 13;
-const glyphs = '·.:+-=ox0#';
-const stops = [...getComputedStyle(canvas).getPropertyValue('--new-project')
-  .matchAll(/(#[\da-f]{6})\s+([\d.]+)%/gi)];
-let width = 0;
-let height = 0;
-let frame = 0;
-let ripples = [];
+if (canvas) {
+  const ctx = canvas.getContext('2d');
+  const hero = document.querySelector('.hero');
+  const cell = 13;
+  const glyphs = '·.:+-=ox0#';
+  const stops = [...getComputedStyle(canvas).getPropertyValue('--new-project')
+    .matchAll(/(#[\da-f]{6})\s+([\d.]+)%/gi)];
+  let width = 0;
+  let height = 0;
+  let frame = 0;
+  let ripples = [];
 
-function clearWaves() {
-  cancelAnimationFrame(frame);
-  frame = 0;
-  ripples = [];
-  ctx?.clearRect(0, 0, width, height);
-}
+  function clearWaves() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    ripples = [];
+    ctx?.clearRect(0, 0, width, height);
+  }
 
-function draw(now) {
-  frame = 0;
-  ctx.clearRect(0, 0, width, height);
-  const duration = motion.matches ? 400 : 2000;
-  ripples = ripples.filter((ripple) => now - ripple.start < duration);
-  if (!ripples.length) return;
+  function draw(now) {
+    frame = 0;
+    ctx.clearRect(0, 0, width, height);
+    const duration = motion.matches ? 400 : 2000;
+    ripples = ripples.filter((ripple) => now - ripple.start < duration);
+    if (!ripples.length) return;
 
-  const waves = ripples.map(({ x, y, start }) => {
-    const elapsed = Math.max(0, now - start);
-    const radius = motion.matches ? 0 : elapsed * .46;
-    const extent = Math.max(radius, cell * 2);
-    const color = ctx.createLinearGradient(x - extent, 0, x + extent, 0);
-    for (const [, hex, percent] of stops) color.addColorStop(Number(percent) / 100, hex);
-    return { x, y, radius, color, fade: 1 - (elapsed / duration) ** 2 };
-  });
+    const waves = ripples.map(({ x, y, start }) => {
+      const elapsed = Math.max(0, now - start);
+      const radius = motion.matches ? 0 : elapsed * .46;
+      const extent = Math.max(radius, cell * 2);
+      const color = ctx.createLinearGradient(x - extent, 0, x + extent, 0);
+      for (const [, hex, percent] of stops) color.addColorStop(Number(percent) / 100, hex);
+      return { x, y, radius, color, fade: 1 - (elapsed / duration) ** 2 };
+    });
 
-  for (let y = cell / 2; y < height; y += cell) {
-    for (let x = cell / 2; x < width; x += cell) {
-      let strength = 0;
-      let strongest = 0;
-      let color;
-      for (const wave of waves) {
-        const distance = Math.hypot(x - wave.x, y - wave.y) - wave.radius;
-        if (distance < -95 || distance > 44) continue;
-        const offset = distance + (motion.matches ? 0 : 8 * Math.sin(x * .053 + y * .027));
-        const crest = Math.exp(-.5 * (offset / 13) ** 2) * (.74 + .26 * Math.cos(x * .08 - y * .06));
-        const wake = motion.matches ? 0 : .46 * Math.exp(-.5 * ((offset + 32) / 23) ** 2);
-        const light = (crest + wake) * wave.fade;
-        strength += light;
-        if (light > strongest) {
-          strongest = light;
-          color = wave.color;
+    for (let y = cell / 2; y < height; y += cell) {
+      for (let x = cell / 2; x < width; x += cell) {
+        let strength = 0;
+        let strongest = 0;
+        let color;
+        for (const wave of waves) {
+          const distance = Math.hypot(x - wave.x, y - wave.y) - wave.radius;
+          if (distance < -95 || distance > 44) continue;
+          const offset = distance + (motion.matches ? 0 : 8 * Math.sin(x * .053 + y * .027));
+          const crest = Math.exp(-.5 * (offset / 13) ** 2) * (.74 + .26 * Math.cos(x * .08 - y * .06));
+          const wake = motion.matches ? 0 : .46 * Math.exp(-.5 * ((offset + 32) / 23) ** 2);
+          const light = (crest + wake) * wave.fade;
+          strength += light;
+          if (light > strongest) {
+            strongest = light;
+            color = wave.color;
+          }
         }
+        if (strength < .08 || !color) continue;
+        const energy = Math.min(strength, 1);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = energy * .65;
+        ctx.fillText(glyphs.charAt(Math.floor(energy * (glyphs.length - 1))), x, y);
       }
-      if (strength < .08 || !color) continue;
-      const energy = Math.min(strength, 1);
-      ctx.fillStyle = color;
-      ctx.globalAlpha = energy * .65;
-      ctx.fillText(glyphs.charAt(Math.floor(energy * (glyphs.length - 1))), x, y);
     }
+    frame = requestAnimationFrame(draw);
   }
-  frame = requestAnimationFrame(draw);
-}
 
-hero.addEventListener('click', (event) => {
-  if (!ctx || !(event.target instanceof Element) || event.target.closest('a,button,input,label,select,textarea,form')) return;
-  if (!event.detail) return;
-  const bounds = canvas.getBoundingClientRect();
-  const scale = Math.min(window.devicePixelRatio || 1, 2);
-  const pixelWidth = Math.round(bounds.width * scale);
-  const pixelHeight = Math.round(bounds.height * scale);
-  if (canvas.width !== pixelWidth || canvas.height !== pixelHeight || width !== bounds.width || height !== bounds.height) {
-    clearWaves();
-    width = bounds.width;
-    height = bounds.height;
-    canvas.width = pixelWidth;
-    canvas.height = pixelHeight;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.font = '400 12px monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-  }
-  if (ripples.length >= 6) ripples.shift();
-  ripples.push({ x: event.clientX - bounds.left, y: event.clientY - bounds.top, start: performance.now() });
-  if (!frame) frame = requestAnimationFrame(draw);
-});
-document.addEventListener('visibilitychange', clearWaves);
+  hero.addEventListener('click', (event) => {
+    if (!ctx || !(event.target instanceof Element) || event.target.closest('a,button,input,label,select,textarea,form')) return;
+    if (!event.detail) return;
+    const bounds = canvas.getBoundingClientRect();
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelWidth = Math.round(bounds.width * scale);
+    const pixelHeight = Math.round(bounds.height * scale);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight || width !== bounds.width || height !== bounds.height) {
+      clearWaves();
+      width = bounds.width;
+      height = bounds.height;
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.font = '400 12px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+    }
+    if (ripples.length >= 6) ripples.shift();
+    ripples.push({ x: event.clientX - bounds.left, y: event.clientY - bounds.top, start: performance.now() });
+    if (!frame) frame = requestAnimationFrame(draw);
+  });
+  document.addEventListener('visibilitychange', clearWaves);
+}
