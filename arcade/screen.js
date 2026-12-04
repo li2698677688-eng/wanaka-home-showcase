@@ -325,7 +325,7 @@ function createTopGalleryController({ root, slides, onPlaybackBlocked, intervalM
         if (!video || !video.classList.contains('is-playing') || !Number.isFinite(video.duration) || video.duration <= 0) {
             return intervalMs;
         }
-        return Math.max(0, Math.round((video.duration - video.currentTime) * 1000 - transitionMs));
+        return Math.max(0, Math.round((video.duration - video.currentTime) * 1000 / video.playbackRate - transitionMs));
     }
     function schedule(replace = false) {
         if (replace) clearSchedule();
@@ -342,7 +342,7 @@ function createTopGalleryController({ root, slides, onPlaybackBlocked, intervalM
             if (scheduledIndex !== currentIndex || paused || !canUseMedia() || transitioning || video && waitingVideos.has(video)) {
                 return;
             }
-            if (video?.classList.contains('is-playing') && Number.isFinite(video.duration) && video.duration > 0 && (video.duration - video.currentTime) * 1000 > transitionMs + 20) {
+            if (video?.classList.contains('is-playing') && Number.isFinite(video.duration) && video.duration > 0 && (video.duration - video.currentTime) * 1000 / video.playbackRate > transitionMs + 20) {
                 schedule();
                 return;
             }
@@ -532,6 +532,8 @@ function createTopGalleryController({ root, slides, onPlaybackBlocked, intervalM
     for (const slide of slides){
         const video = slide.querySelector('[data-top-gallery-video]');
         if (!video) continue;
+        video.defaultPlaybackRate = 0.5;
+        video.playbackRate = video.defaultPlaybackRate;
         addMediaHandler(video, 'waiting', ()=>handleWaiting(video));
         addMediaHandler(video, 'stalled', ()=>handleWaiting(video));
         addMediaHandler(video, 'playing', ()=>handlePlaying(video));
