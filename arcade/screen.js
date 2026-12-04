@@ -532,7 +532,7 @@ function createTopGalleryController({ root, slides, onPlaybackBlocked, intervalM
     for (const slide of slides){
         const video = slide.querySelector('[data-top-gallery-video]');
         if (!video) continue;
-        video.defaultPlaybackRate = 0.5;
+        video.defaultPlaybackRate = slide.dataset.scene?.startsWith('dec04-') ? 0.5 : 1;
         video.playbackRate = video.defaultPlaybackRate;
         addMediaHandler(video, 'waiting', ()=>handleWaiting(video));
         addMediaHandler(video, 'stalled', ()=>handleWaiting(video));
